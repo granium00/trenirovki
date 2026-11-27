@@ -253,7 +253,30 @@ function deleteEntry(workoutId, entryId) {
 /* ==================== модалки ==================== */
 
 function openModal(m) { m.classList.add('open'); }
-function closeModal(m) { m.classList.remove('open'); }
+function closeModal(m) {
+  m.classList.remove('open');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+
+/* ===== клавиатура на телефоне: поднимаем окно над клавиатурой ===== */
+
+function measureKeyboard() {
+  const vv = window.visualViewport;
+  if (!vv || !vv.height) return;
+  const offset = Math.max(0, Math.round(window.innerHeight - vv.height));
+  document.documentElement.style.setProperty('--kb-offset', offset + 'px');
+}
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', measureKeyboard);
+  window.visualViewport.addEventListener('scroll', measureKeyboard);
+  window.addEventListener('resize', measureKeyboard);
+}
+
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches('input')) setTimeout(measureKeyboard, 350);
+});
+document.addEventListener('focusout', () => setTimeout(measureKeyboard, 350));
 
 function openWorkoutModal() {
   els.inputName.value = '';
@@ -265,6 +288,7 @@ function saveWorkout() {
   const name = els.inputName.value.trim();
   if (!name) {
     els.inputName.focus();
+    showToast('Введите название тренировки');
     return;
   }
   state.workouts.push({
