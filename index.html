@@ -18,6 +18,20 @@
       <header class="topbar">
         <h1>Тренировки</h1>
       </header>
+      <div id="stats-card" class="stats-card hidden">
+        <div class="stat-row">
+          <span class="stat-row-label">🏋️ Всего тренировок</span>
+          <span class="stat-row-value" id="stat-total"></span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">😴 Пропущено тренировок</span>
+          <span class="stat-row-value" id="stat-missed"></span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">📅 Тренировки ведутся</span>
+          <span class="stat-row-value" id="stat-days"></span>
+        </div>
+      </div>
       <div id="workout-list" class="workout-list"></div>
       <p id="list-hint" class="hint hidden">Удерживайте кнопку тренировки, чтобы удалить её</p>
     </section>

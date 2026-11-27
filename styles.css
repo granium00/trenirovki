@@ -76,6 +76,36 @@ button { font-family: inherit; }
 .icon-btn:active { background: var(--surface-2); }
 .icon-btn.danger { color: var(--danger); }
 
+/* ===== карточка статистики ===== */
+.stats-card {
+  background: linear-gradient(135deg, #1c2231 0%, var(--surface) 65%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  padding: 4px 18px;
+  margin-bottom: 18px;
+}
+.stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+}
+.stat-row + .stat-row { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.stat-row-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.stat-row-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.stat-row-value.good { color: var(--accent); }
+.stat-row-value.bad { color: var(--danger); }
+
 /* ===== список тренировок ===== */
 .workout-btn {
   width: 100%;

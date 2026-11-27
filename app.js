@@ -16,6 +16,10 @@ const $ = (sel) => document.querySelector(sel);
 const els = {
   listView: $('#view-list'),
   workoutView: $('#view-workout'),
+  statsCard: $('#stats-card'),
+  statTotal: $('#stat-total'),
+  statMissed: $('#stat-missed'),
+  statDays: $('#stat-days'),
   workoutList: $('#workout-list'),
   listHint: $('#list-hint'),
   workoutTitle: $('#workout-title'),
@@ -122,6 +126,55 @@ function statTile(label, value) {
   return div;
 }
 
+/* ==================== статистика ==================== */
+
+function diffDays(a, b) {
+  const [ay, am, ad] = a.split('-').map(Number);
+  const [by, bm, bd] = b.split('-').map(Number);
+  return Math.round((new Date(by, bm - 1, bd) - new Date(ay, am - 1, ad)) / 86400000);
+}
+
+function computeStats() {
+  // уникальные дни, когда была хотя бы одна запись (по всем тренировкам)
+  const days = new Set();
+  state.workouts.forEach((w) => {
+    w.history.forEach((h) => days.add(h.date));
+  });
+  const sorted = Array.from(days).sort();
+  if (!sorted.length) return null;
+
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+
+  // пропущенные: между записями можно пропустить максимум 2 дня,
+  // каждый день сверх этих двух — одна пропущенная тренировка
+  let missed = 0;
+  for (let i = 1; i < sorted.length; i++) {
+    const gap = diffDays(sorted[i - 1], sorted[i]) - 1;
+    if (gap > 2) missed += gap - 2;
+  }
+  // текущий период: от последней записи до сегодня
+  const tailGap = diffDays(last, dateKey(new Date())) - 1;
+  if (tailGap > 2) missed += tailGap - 2;
+
+  return {
+    total: sorted.length,
+    missed: missed,
+    days: diffDays(first, last) + 1
+  };
+}
+
+function renderStats() {
+  const s = computeStats();
+  els.statsCard.classList.toggle('hidden', !s);
+  if (!s) return;
+  els.statTotal.textContent = s.total;
+  els.statMissed.textContent = s.missed;
+  els.statMissed.classList.toggle('good', s.missed === 0);
+  els.statMissed.classList.toggle('bad', s.missed > 0);
+  els.statDays.textContent = plural(s.days, 'день', 'дня', 'дней');
+}
+
 /* ==================== экраны ==================== */
 
 function showList() {
@@ -145,6 +198,7 @@ function showWorkout(id) {
 /* ==================== список тренировок ==================== */
 
 function renderList() {
+  renderStats();
   els.workoutList.innerHTML = '';
   els.listHint.classList.toggle('hidden', state.workouts.length === 0);
 
